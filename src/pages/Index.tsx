@@ -7,16 +7,16 @@ import { ImageCard } from "@/components/ImageCard";
 const IMAGES_PER_PAGE = 100;
 
 const DEFAULT_QUERIES = [
-  "sunset landscape",
-  "city architecture",
-  "nature wildlife",
-  "street photography",
-  "ocean waves",
-  "mountain peaks",
-  "autumn colors",
-  "urban night lights",
-  "forest trees",
-  "flowers macro"
+  "Sunset landscape",
+  "City architecture",
+  "Nature wildlife",
+  "Street photography",
+  "Ocean waves",
+  "mMountain peaks",
+  "Autumn colors",
+  "Urban night lights",
+  "Forest trees",
+  "Flowers macro",
 ];
 
 const getRandomQuery = () => DEFAULT_QUERIES[Math.floor(Math.random() * DEFAULT_QUERIES.length)];
@@ -42,7 +42,7 @@ const Index = () => {
         hasMore: results.hits.length === IMAGES_PER_PAGE,
       };
     },
-    getNextPageParam: (lastPage) => lastPage.hasMore ? lastPage.nextOffset : undefined,
+    getNextPageParam: (lastPage) => (lastPage.hasMore ? lastPage.nextOffset : undefined),
     initialPageParam: 0,
   });
 
@@ -54,7 +54,7 @@ const Index = () => {
           fetchNextPage();
         }
       },
-      { threshold: 0.1 }
+      { threshold: 0.1 },
     );
 
     if (loadMoreRef.current) {
