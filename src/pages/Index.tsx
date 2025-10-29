@@ -7,8 +7,23 @@ import { ImageModal } from "@/components/ImageModal";
 
 const IMAGES_PER_PAGE = 100;
 
+const DEFAULT_QUERIES = [
+  "sunset landscape",
+  "city architecture",
+  "nature wildlife",
+  "street photography",
+  "ocean waves",
+  "mountain peaks",
+  "autumn colors",
+  "urban night lights",
+  "forest trees",
+  "flowers macro"
+];
+
+const getRandomQuery = () => DEFAULT_QUERIES[Math.floor(Math.random() * DEFAULT_QUERIES.length)];
+
 const Index = () => {
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState(getRandomQuery());
   const [selectedImage, setSelectedImage] = useState<ImageDocument | null>(null);
   const loadMoreRef = useRef<HTMLDivElement>(null);
 
