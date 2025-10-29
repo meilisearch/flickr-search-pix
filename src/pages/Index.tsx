@@ -106,7 +106,7 @@ const Index = () => {
 
   const allImages = data?.pages.flatMap((page) => page.hits) ?? [];
   return (
-    <div className="min-h-screen bg-background pb-32">
+    <div className="min-h-screen bg-background pt-20 md:pt-0 pb-32 md:pb-32">
       {/* Image Grid - No gaps, squared images */}
       <main className="py-0">
         {isLoading ? (
