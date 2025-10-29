@@ -24,7 +24,7 @@ export const SearchBar = ({ value, onChange }: SearchBarProps) => {
           value={value}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={handleKeyDown}
-          className="pl-14 pr-14 h-14 text-base bg-transparent border-0 focus-visible:ring-0 focus-visible:bg-foreground/5 focus-visible:shadow-[0_8px_24px_0_rgba(0,0,0,0.15)] rounded-full placeholder:text-foreground/50 transition-all duration-300"
+          className="pl-14 pr-14 h-14 text-base bg-transparent border-0 focus-visible:ring-0 focus-visible:bg-foreground/5 outline-none focus-visible:shadow-[0_8px_24px_0_rgba(0,0,0,0.15)] rounded-full placeholder:text-foreground/50 transition-all duration-300"
         />
       </div>
     </div>
