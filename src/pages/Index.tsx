@@ -112,9 +112,9 @@ const Index = () => {
           fetchNextPage();
         }
       },
-      { 
+      {
         rootMargin: "600px", // Trigger when element is 600px away from viewport
-        threshold: 0.1 
+        threshold: 0.1
       },
     );
 
@@ -189,7 +189,8 @@ const Index = () => {
           variant="ghost"
           size="icon"
           onClick={() => setIsInfoOpen(true)}
-          className="fixed bottom-6 right-6 z-50 h-14 w-14 rounded-full bg-[rgb(var(--glass-bg))] backdrop-blur-[6px] shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] border-0 hover:bg-[rgb(var(--glass-bg))]/80 transition-all duration-300"
+          className="fixed bottom-0 right-6 z-50 h-14 w-14 rounded-full bg-[rgb(var(--glass-bg))] backdrop-blur-[6px] shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] border-0 hover:bg-[rgb(var(--glass-bg))]/80 transition-all duration-300"
+          style={{ marginBottom: "calc(1.5rem + env(keyboard-inset-height))" }}
           title="Image source information"
         >
           <HelpCircle className="h-7 w-7" />
@@ -201,7 +202,7 @@ const Index = () => {
 
       {/* Info Modal */}
       <Dialog open={isInfoOpen} onOpenChange={setIsInfoOpen}>
-        <DialogContent 
+        <DialogContent
           className="max-w-4xl w-[90vw] max-h-[90vh] bg-white/40 backdrop-blur-[16px] border border-white/20 shadow-[0_8px_32px_0_rgba(0,0,0,0.15)] overflow-y-auto"
           onOpenAutoFocus={(e) => e.preventDefault()}
         >
