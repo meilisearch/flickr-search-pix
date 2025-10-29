@@ -21,6 +21,7 @@ export const SearchBar = ({ value, onChange }: SearchBarProps) => {
         <Input
           type="search"
           placeholder="Search"
+          autofocus
           value={value}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={handleKeyDown}
