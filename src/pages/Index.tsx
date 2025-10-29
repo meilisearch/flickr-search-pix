@@ -1,25 +1,57 @@
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useState, useRef, useEffect } from "react";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { imagesIndex, ImageDocument } from "@/lib/meilisearch";
 import { SearchBar } from "@/components/SearchBar";
 import { ImageCard } from "@/components/ImageCard";
 import { ImageModal } from "@/components/ImageModal";
+
+const IMAGES_PER_PAGE = 100;
+
 const Index = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedImage, setSelectedImage] = useState<ImageDocument | null>(null);
-  const { data, isLoading } = useQuery({
+  const loadMoreRef = useRef<HTMLDivElement>(null);
+
+  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
     queryKey: ["images", searchQuery],
-    queryFn: async () => {
+    queryFn: async ({ pageParam = 0 }) => {
       const results = await imagesIndex.search(searchQuery, {
-        limit: 100,
+        limit: IMAGES_PER_PAGE,
+        offset: pageParam,
         hybrid: {
           embedder: "bedrock",
         },
         showRankingScoreDetails: true,
       });
-      return results.hits as ImageDocument[];
+      return {
+        hits: results.hits as ImageDocument[],
+        nextOffset: pageParam + IMAGES_PER_PAGE,
+        hasMore: results.hits.length === IMAGES_PER_PAGE,
+      };
     },
+    getNextPageParam: (lastPage) => lastPage.hasMore ? lastPage.nextOffset : undefined,
+    initialPageParam: 0,
   });
+
+  // Infinite scroll observer
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage) {
+          fetchNextPage();
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    if (loadMoreRef.current) {
+      observer.observe(loadMoreRef.current);
+    }
+
+    return () => observer.disconnect();
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+
+  const allImages = data?.pages.flatMap((page) => page.hits) ?? [];
   return (
     <div className="min-h-screen bg-background pb-32">
       {/* Header with frosted glass */}
@@ -38,12 +70,28 @@ const Index = () => {
               />
             ))}
           </div>
-        ) : data && data.length > 0 ? (
-          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7">
-            {data.map((image, index) => (
-              <ImageCard key={`${image.url}-${index}`} image={image} onClick={() => setSelectedImage(image)} />
-            ))}
-          </div>
+        ) : allImages.length > 0 ? (
+          <>
+            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7">
+              {allImages.map((image, index) => (
+                <ImageCard key={`${image.url}-${index}`} image={image} onClick={() => setSelectedImage(image)} />
+              ))}
+            </div>
+            {/* Load more trigger */}
+            <div ref={loadMoreRef} className="h-20 flex items-center justify-center">
+              {isFetchingNextPage && (
+                <div className="flex gap-2">
+                  {Array.from({ length: 3 }).map((_, i) => (
+                    <div
+                      key={i}
+                      className="w-2 h-2 bg-foreground/40 rounded-full animate-bounce"
+                      style={{ animationDelay: `${i * 0.1}s` }}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          </>
         ) : (
           <div className="text-center py-16 px-4">
             <p className="text-lg text-muted-foreground">No images found</p>
