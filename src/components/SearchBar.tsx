@@ -26,16 +26,6 @@ export const SearchBar = ({ value, onChange }: SearchBarProps) => {
           onKeyDown={handleKeyDown}
           className="pl-14 pr-14 h-14 text-base bg-transparent border-0 focus-visible:ring-0 rounded-full placeholder:text-foreground/50"
         />
-        /* {value && (
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => onChange("")}
-            className="absolute right-3 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full bg-foreground/10 hover:bg-foreground/20"
-          >
-            <X className="h-4 w-4" />
-          </Button>
-        )} */
       </div>
     </div>
   );
