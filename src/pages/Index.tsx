@@ -94,7 +94,10 @@ const Index = () => {
           fetchNextPage();
         }
       },
-      { threshold: 0.5 },
+      { 
+        rootMargin: "600px", // Trigger when element is 600px away from viewport
+        threshold: 0.1 
+      },
     );
 
     if (loadMoreRef.current) {
