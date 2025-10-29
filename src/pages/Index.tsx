@@ -21,6 +21,10 @@ const Index = () => {
       const results = await imagesIndex.search(searchQuery, {
         filter: filterString || undefined,
         limit: 100,
+        hybrid: {
+          embedder: "bedrock"
+        },
+        showRankingScoreDetails: true,
       });
       return results.hits as ImageDocument[];
     },
