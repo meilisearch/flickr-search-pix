@@ -30,7 +30,7 @@ const Index = () => {
       </header>
 
       {/* Image Grid - No gaps, squared images */}
-      <main className="pt-20">
+      <main className="pt-20 py-0">
         {isLoading ? <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7">
             {Array.from({
           length: 42
