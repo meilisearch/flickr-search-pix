@@ -16,7 +16,7 @@ export const SearchBar = ({ value, onChange }: SearchBarProps) => {
 
   return (
     <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-2xl">
-      <div className="relative bg-[rgb(var(--glass-bg))] backdrop-blur-2xl border border-[rgb(var(--glass-border))] rounded-full shadow-2xl">
+      <div className="relative bg-[rgb(var(--glass-bg))] backdrop-blur-[40px] border border-[rgb(var(--glass-border))] rounded-full shadow-[0_8px_32px_0_rgba(0,0,0,0.1)]">
         <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-foreground/70 h-5 w-5" />
         <Input
           type="search"
