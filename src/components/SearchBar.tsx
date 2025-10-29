@@ -2,6 +2,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { X } from "lucide-react";
 import MeiliLogo from "@/assets/meili_logo.svg";
+import { useRef } from "react";
 
 interface SearchBarProps {
   value: string;
@@ -9,10 +10,17 @@ interface SearchBarProps {
 }
 
 export const SearchBar = ({ value, onChange }: SearchBarProps) => {
+  const inputRef = useRef<HTMLInputElement>(null);
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Escape" && value) {
       onChange("");
     }
+  };
+
+  const handleClear = () => {
+    onChange("");
+    inputRef.current?.focus();
   };
 
   return (
@@ -27,6 +35,7 @@ export const SearchBar = ({ value, onChange }: SearchBarProps) => {
           <img src={MeiliLogo} alt="Meilisearch" className="h-4 w-auto invert dark:invert-0 opacity-70" />
         </a>
         <Input
+          ref={inputRef}
           type="search"
           placeholder="What inspires you today?"
           autoFocus
@@ -39,7 +48,7 @@ export const SearchBar = ({ value, onChange }: SearchBarProps) => {
           <Button
             variant="ghost"
             size="icon"
-            onClick={() => onChange("")}
+            onClick={handleClear}
             className="absolute right-3 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full bg-foreground/10 hover:bg-foreground/20"
           >
             <X className="h-4 w-4" />
