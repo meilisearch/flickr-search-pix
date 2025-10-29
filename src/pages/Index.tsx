@@ -189,7 +189,7 @@ const Index = () => {
       {/* Info Modal */}
       <Dialog open={isInfoOpen} onOpenChange={setIsInfoOpen}>
         <DialogContent 
-          className="max-w-4xl w-[90vw] max-h-[90vh] bg-[rgb(var(--glass-bg))] backdrop-blur-[6px] border-0 shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] overflow-y-auto"
+          className="max-w-4xl w-[90vw] max-h-[90vh] bg-white/60 backdrop-blur-[12px] border border-white/30 shadow-[0_8px_32px_0_rgba(0,0,0,0.15)] overflow-y-auto"
           onOpenAutoFocus={(e) => e.preventDefault()}
         >
           <DialogHeader>
