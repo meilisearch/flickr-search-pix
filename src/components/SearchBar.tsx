@@ -17,7 +17,7 @@ export const SearchBar = ({ value, onChange }: SearchBarProps) => {
   return (
     <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-2xl">
       <div className="relative bg-[rgb(var(--glass-bg))] backdrop-blur-[40px] rounded-full shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] border-0 outline-none ring-0">
-        <img src={MeiliLogo} alt="Meilisearch" className="absolute left-5 top-1/2 -translate-y-1/2 h-4 w-auto opacity-70" />
+        <img src={MeiliLogo} alt="Meilisearch" className="absolute left-5 top-1/2 -translate-y-1/2 h-4 w-auto invert dark:invert-0 opacity-70" />
         <Input
           type="search"
           placeholder="Search"
