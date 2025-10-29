@@ -193,53 +193,46 @@ const Index = () => {
           onOpenAutoFocus={(e) => e.preventDefault()}
         >
           <DialogHeader>
-            <DialogTitle className="text-black">Image Source</DialogTitle>
+            <DialogTitle className="text-black">How did we setup Meilisearch?</DialogTitle>
             <DialogDescription className="text-black/80">
-              Information about the image dataset used in this application
+              Technical implementation details for semantic image search
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-4 text-sm text-black">
+          <div className="space-y-6 text-sm text-black">
+            {/* Part 1: Document Shape and Dataset Source */}
             <div>
-              <h3 className="font-semibold mb-2 text-black">Multimedia Commons</h3>
-              <p className="text-black/80 mb-4">
-                The images displayed in this application are sourced from the{" "}
-                <a
-                  href="https://registry.opendata.aws/multimedia-commons/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-black font-semibold hover:underline"
-                >
-                  Multimedia Commons dataset
-                </a>
-                , a collection of nearly 100 million Creative Commons-licensed Flickr images and videos from the YFCC100M dataset by Yahoo! Labs.
-              </p>
-            </div>
-            <div>
-              <h3 className="font-semibold mb-2 text-black">Dataset Details</h3>
-              <ul className="list-disc list-inside text-black/80 space-y-1">
-                <li>99,171,688 image files</li>
-                <li>
-                  All images are{" "}
-                  <a
-                    href="https://creativecommons.org/publicdomain/zero/1.0/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-black font-semibold hover:underline"
-                  >
-                    Creative Commons licensed
-                  </a>
-                </li>
-              </ul>
-            </div>
-            <div>
-              <h3 className="font-semibold mb-2 text-black">Meilisearch Setup</h3>
-              <p className="text-black/80 mb-3">
-                This application uses Meilisearch with Amazon Bedrock's Titan image embedding model to enable semantic image search.
-              </p>
-              <div className="space-y-3 text-xs">
+              <h3 className="font-semibold mb-3 text-black text-lg">1. Document Structure & Dataset Source</h3>
+              <div className="space-y-3">
                 <div>
-                  <h4 className="font-semibold text-black mb-1">Document Structure</h4>
-                  <pre className="bg-black/10 p-2 rounded text-black/80 overflow-x-auto">
+                  <h4 className="font-semibold text-black mb-2">Dataset Source</h4>
+                  <p className="text-black/80 mb-3">
+                    Images are sourced from the{" "}
+                    <a
+                      href="https://registry.opendata.aws/multimedia-commons/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-black font-semibold hover:underline"
+                    >
+                      Multimedia Commons dataset
+                    </a>
+                    , containing 99,171,688 Creative Commons-licensed Flickr images from the YFCC100M dataset by Yahoo! Labs.
+                  </p>
+                </div>
+                <div>
+                  <h4 className="font-semibold text-black mb-2">Document Shape</h4>
+                  <p className="text-black/80 mb-3">
+                    Each image is{" "}
+                    <a
+                      href="https://www.meilisearch.com/docs/reference/api/documents#get-documents-with-post"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-black font-semibold hover:underline"
+                    >
+                      stored as a document in Meilisearch
+                    </a>
+                    {" "}with the following structure.
+                  </p>
+                  <pre className="bg-black/10 p-3 rounded text-black/80 overflow-x-hidden whitespace-pre-wrap break-words">
 {`{
   "url": "https://multimedia-commons.s3-us-west-2.amazonaws.com/...",
   "base64": "[image base64]",
@@ -250,10 +243,28 @@ const Index = () => {
 }`}
                   </pre>
                 </div>
-                <div>
-                  <h4 className="font-semibold text-black mb-1">Search Configuration</h4>
-                  <div className="bg-black/10 rounded p-2">
-                    <pre className="text-black/80 overflow-x-auto">
+              </div>
+            </div>
+
+            {/* Part 2: Meilisearch Settings */}
+            <div>
+              <h3 className="font-semibold mb-3 text-black text-lg">2. Meilisearch Configuration</h3>
+              <p className="text-black/80 mb-3">
+                We setup the{" "}
+                <a
+                  href="https://www.meilisearch.com/docs/reference/api/settings#update-settings"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-black font-semibold hover:underline"
+                >
+                  Meilisearch index settings
+                </a>
+                {" "}with Amazon Bedrock's Titan image embedding model for semantic search capabilities.
+              </p>
+              <div>
+                <h4 className="font-semibold text-black mb-2">Index Settings</h4>
+                <div className="bg-black/10 rounded p-3">
+                  <pre className="text-black/80 overflow-x-hidden whitespace-pre-wrap break-words">
 {`{
   "displayedAttributes": ["url"],
   "searchableAttributes": [],
@@ -292,26 +303,42 @@ const Index = () => {
   },
   "vectorStore": "experimental"
 }`}
-                    </pre>
-                    <Collapsible open={isSettingsOpen} onOpenChange={setIsSettingsOpen}>
-                      <CollapsibleTrigger className="flex items-center gap-2 text-black/60 hover:text-black transition-colors mt-2 text-xs">
-                        <span>{isSettingsOpen ? 'Show Less' : 'Show Complete Settings'}</span>
-                        <ChevronDown className={`h-3 w-3 transition-transform ${isSettingsOpen ? 'rotate-180' : ''}`} />
-                      </CollapsibleTrigger>
-                    </Collapsible>
-                  </div>
+                  </pre>
+                  <Collapsible open={isSettingsOpen} onOpenChange={setIsSettingsOpen}>
+                    <CollapsibleTrigger className="flex items-center gap-2 text-black/60 hover:text-black transition-colors mt-2 text-xs">
+                      <span>{isSettingsOpen ? 'Show Less' : 'Show Complete Settings'}</span>
+                      <ChevronDown className={`h-3 w-3 transition-transform ${isSettingsOpen ? 'rotate-180' : ''}`} />
+                    </CollapsibleTrigger>
+                  </Collapsible>
                 </div>
-                <div>
-                  <h4 className="font-semibold text-black mb-1">Example Query</h4>
-                  <pre className="bg-black/10 p-2 rounded text-black/80 overflow-x-auto">
+              </div>
+            </div>
+
+            {/* Part 3: Query Example */}
+            <div>
+              <h3 className="font-semibold mb-3 text-black text-lg">3. Search Query</h3>
+              <p className="text-black/80 mb-3">
+                Here's how we{" "}
+                <a
+                  href="https://www.meilisearch.com/docs/reference/api/search#search-in-an-index-with-post"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-black font-semibold hover:underline"
+                >
+                  query the index using hybrid search
+                </a>
+                {" "}with the Bedrock embedder:
+              </p>
+              <div>
+                <h4 className="font-semibold text-black mb-2">Example Query</h4>
+                <pre className="bg-black/10 p-3 rounded text-black/80 overflow-x-auto">
 {`{
   "q": "Mountain rivers",
   "hybrid": {
     "embedder": "bedrock"
   }
 }`}
-                  </pre>
-                </div>
+                </pre>
               </div>
             </div>
           </div>
