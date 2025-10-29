@@ -4,7 +4,7 @@ import { imagesIndex, ImageDocument } from "@/lib/meilisearch";
 import { SearchBar } from "@/components/SearchBar";
 import { ImageCard } from "@/components/ImageCard";
 import { Button } from "@/components/ui/button";
-import { HelpCircle } from "lucide-react";
+import { HelpCircle, Copy, Check } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -73,6 +73,7 @@ const Index = () => {
   const [searchQuery, setSearchQuery] = useState(getRandomQuery());
   const [isInfoOpen, setIsInfoOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [copiedStates, setCopiedStates] = useState<{ [key: string]: boolean }>({});
   const loadMoreRef = useRef<HTMLDivElement>(null);
 
   const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
@@ -123,6 +124,18 @@ const Index = () => {
 
     return () => observer.disconnect();
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+
+  const copyToClipboard = async (text: string, key: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedStates(prev => ({ ...prev, [key]: true }));
+      setTimeout(() => {
+        setCopiedStates(prev => ({ ...prev, [key]: false }));
+      }, 2000);
+    } catch (err) {
+      console.error('Failed to copy text: ', err);
+    }
+  };
 
   const allImages = data?.pages.flatMap((page) => page.hits) ?? [];
   return (
@@ -232,7 +245,8 @@ const Index = () => {
                     </a>
                     {" "}with the following structure.
                   </p>
-                  <pre className="bg-black/10 p-3 rounded text-black/80 overflow-x-hidden whitespace-pre-wrap break-words">
+                  <div className="relative">
+                    <pre className="bg-black/10 p-3 rounded text-black/80 overflow-x-hidden whitespace-pre-wrap break-words pr-12">
 {`{
   "url": "https://multimedia-commons.s3-us-west-2.amazonaws.com/...",
   "base64": "[image base64]",
@@ -241,7 +255,23 @@ const Index = () => {
   "format": "jpeg",
   "size": 72205
 }`}
-                  </pre>
+                    </pre>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => copyToClipboard(`{
+  "url": "https://multimedia-commons.s3-us-west-2.amazonaws.com/...",
+  "base64": "[image base64]",
+  "width": 500,
+  "height": 333,
+  "format": "jpeg",
+  "size": 72205
+}`, 'document-shape')}
+                      className="absolute top-2 right-2 h-8 w-8 text-black/60 hover:text-black hover:bg-black/10"
+                    >
+                      {copiedStates['document-shape'] ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                    </Button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -263,8 +293,9 @@ const Index = () => {
               </p>
               <div>
                 <h4 className="font-semibold text-black mb-2">Index Settings</h4>
-                <div className="bg-black/10 rounded p-3">
-                  <pre className="text-black/80 overflow-x-hidden whitespace-pre-wrap break-words">
+                <div className="relative">
+                  <div className="bg-black/10 rounded p-3 pr-12">
+                    <pre className="text-black/80 overflow-x-hidden whitespace-pre-wrap break-words">
 {`{
   "displayedAttributes": ["url"],
   "searchableAttributes": [],
@@ -303,7 +334,53 @@ const Index = () => {
   },
   "vectorStore": "experimental"
 }`}
-                  </pre>
+                    </pre>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => copyToClipboard(`{
+  "displayedAttributes": ["url"],
+  "searchableAttributes": [],
+  "embedders": {
+    "bedrock": {
+      "source": "rest",
+      "apiKey": "ABSKQXXXXXX...",
+      "dimensions": 1024,
+      "url": "https://bedrock-runtime.eu-west-3.amazonaws.com/model/amazon.titan-embed-image-v1/invoke",
+      "indexingFragments": {
+        "image": {
+          "value": {
+            "inputImage": "{{doc.base64}}",
+            "embeddingConfig": {
+              "outputEmbeddingLength": 1024
+            }
+          }
+        }
+      },
+      "searchFragments": {
+        "text": {
+          "value": {
+            "inputText": "{{q}}",
+            "embeddingConfig": {
+              "outputEmbeddingLength": 1024
+            }
+          }
+        }
+      },
+      "request": "{{fragment}}",
+      "response": {
+        "embedding": "{{embedding}}"
+      },
+      "headers": {}
+    }
+  },
+  "vectorStore": "experimental"
+}`, 'index-settings')}
+                      className="absolute top-2 right-2 h-8 w-8 text-black/60 hover:text-black hover:bg-black/10"
+                    >
+                      {copiedStates['index-settings'] ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                    </Button>
+                  </div>
                   <Collapsible open={isSettingsOpen} onOpenChange={setIsSettingsOpen}>
                     <CollapsibleTrigger className="flex items-center gap-2 text-black/60 hover:text-black transition-colors mt-2 text-xs">
                       <span>{isSettingsOpen ? 'Show Less' : 'Show Complete Settings'}</span>
@@ -331,14 +408,29 @@ const Index = () => {
               </p>
               <div>
                 <h4 className="font-semibold text-black mb-2">Example Query</h4>
-                <pre className="bg-black/10 p-3 rounded text-black/80 overflow-x-auto">
+                <div className="relative">
+                  <pre className="bg-black/10 p-3 rounded text-black/80 overflow-x-hidden whitespace-pre-wrap break-words pr-12">
 {`{
   "q": "Mountain rivers",
   "hybrid": {
     "embedder": "bedrock"
   }
 }`}
-                </pre>
+                  </pre>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => copyToClipboard(`{
+  "q": "Mountain rivers",
+  "hybrid": {
+    "embedder": "bedrock"
+  }
+}`, 'example-query')}
+                    className="absolute top-2 right-2 h-8 w-8 text-black/60 hover:text-black hover:bg-black/10"
+                  >
+                    {copiedStates['example-query'] ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                  </Button>
+                </div>
               </div>
             </div>
           </div>
