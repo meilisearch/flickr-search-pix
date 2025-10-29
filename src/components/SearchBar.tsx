@@ -28,7 +28,7 @@ export const SearchBar = ({ value, onChange }: SearchBarProps) => {
         </a>
         <Input
           type="search"
-          placeholder="Search"
+          placeholder="What inspires you today?"
           autoFocus
           value={value}
           onChange={(e) => onChange(e.target.value)}
