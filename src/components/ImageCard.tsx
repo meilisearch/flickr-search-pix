@@ -3,7 +3,7 @@ import { ImageDocument } from "@/lib/meilisearch";
 
 interface ImageCardProps {
   image: ImageDocument;
-  onClick: () => void;
+  onClick?: () => void;
 }
 
 export const ImageCard = ({ image, onClick }: ImageCardProps) => {
@@ -12,7 +12,7 @@ export const ImageCard = ({ image, onClick }: ImageCardProps) => {
 
   return (
     <div 
-      className="group relative overflow-hidden cursor-pointer aspect-square bg-muted"
+      className="group relative overflow-hidden aspect-square bg-muted"
       onClick={onClick}
     >
       {isLoading && !hasError && (
@@ -28,7 +28,7 @@ export const ImageCard = ({ image, onClick }: ImageCardProps) => {
           alt={`Image ${image.width}x${image.height}`}
           className={`w-full h-full object-cover transition-all duration-300 ${
             isLoading ? "opacity-0" : "opacity-100"
-          } group-hover:scale-105`}
+          }`}
           onLoad={() => setIsLoading(false)}
           onError={() => {
             setIsLoading(false);
@@ -37,7 +37,6 @@ export const ImageCard = ({ image, onClick }: ImageCardProps) => {
           loading="lazy"
         />
       )}
-      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-all duration-300" />
     </div>
   );
 };

@@ -3,7 +3,6 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { imagesIndex, ImageDocument } from "@/lib/meilisearch";
 import { SearchBar } from "@/components/SearchBar";
 import { ImageCard } from "@/components/ImageCard";
-import { ImageModal } from "@/components/ImageModal";
 
 const IMAGES_PER_PAGE = 100;
 
@@ -24,7 +23,6 @@ const getRandomQuery = () => DEFAULT_QUERIES[Math.floor(Math.random() * DEFAULT_
 
 const Index = () => {
   const [searchQuery, setSearchQuery] = useState(getRandomQuery());
-  const [selectedImage, setSelectedImage] = useState<ImageDocument | null>(null);
   const loadMoreRef = useRef<HTMLDivElement>(null);
 
   const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
@@ -89,7 +87,7 @@ const Index = () => {
           <>
             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7">
               {allImages.map((image, index) => (
-                <ImageCard key={`${image.url}-${index}`} image={image} onClick={() => setSelectedImage(image)} />
+                <ImageCard key={`${image.url}-${index}`} image={image} />
               ))}
             </div>
             {/* Load more trigger */}
@@ -116,8 +114,6 @@ const Index = () => {
 
       {/* Bottom Search Bar */}
       <SearchBar value={searchQuery} onChange={setSearchQuery} />
-
-      <ImageModal image={selectedImage} onClose={() => setSelectedImage(null)} />
     </div>
   );
 };
