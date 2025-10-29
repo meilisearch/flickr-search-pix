@@ -79,6 +79,11 @@ const Index = () => {
     initialPageParam: 0,
   });
 
+  // Scroll to top on new search
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [searchQuery]);
+
   // Infinite scroll observer
   useEffect(() => {
     const observer = new IntersectionObserver(
