@@ -14,7 +14,7 @@ const Index = () => {
     queryKey: ["images", searchQuery],
     queryFn: async () => {
       const results = await imagesIndex.search(searchQuery, {
-        limit: 1000,
+        limit: 100,
         hybrid: {
           embedder: "bedrock"
         },
