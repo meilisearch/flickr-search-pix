@@ -107,9 +107,6 @@ const Index = () => {
   const allImages = data?.pages.flatMap((page) => page.hits) ?? [];
   return (
     <div className="min-h-screen bg-background pb-32">
-      {/* Header with frosted glass */}
-      <header className="fixed top-0 left-0 right-0 z-40 bg-[rgb(var(--glass-bg))] backdrop-blur-2xl border-b border-[rgb(var(--glass-border))]"></header>
-
       {/* Image Grid - No gaps, squared images */}
       <main className="py-0">
         {isLoading ? (
