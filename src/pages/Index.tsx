@@ -4,7 +4,7 @@ import { imagesIndex, ImageDocument } from "@/lib/meilisearch";
 import { SearchBar } from "@/components/SearchBar";
 import { ImageCard } from "@/components/ImageCard";
 
-const IMAGES_PER_PAGE = 100;
+const IMAGES_PER_PAGE = 30;
 
 const DEFAULT_QUERIES = [
   "Sunset landscape",
@@ -77,6 +77,8 @@ const Index = () => {
     },
     getNextPageParam: (lastPage) => (lastPage.hasMore ? lastPage.nextOffset : undefined),
     initialPageParam: 0,
+    placeholderData: (previousData) => previousData,
+    staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
   // Scroll to top on new search
@@ -84,7 +86,7 @@ const Index = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [searchQuery]);
 
-  // Infinite scroll observer
+  // Infinite scroll observer - load next page earlier for seamless experience
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -92,7 +94,7 @@ const Index = () => {
           fetchNextPage();
         }
       },
-      { threshold: 0.1 },
+      { threshold: 0.5 },
     );
 
     if (loadMoreRef.current) {
@@ -113,11 +115,12 @@ const Index = () => {
         {isLoading ? (
           <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7">
             {Array.from({
-              length: 42,
+              length: 30,
             }).map((_, i) => (
               <div
                 key={i}
                 className="aspect-square bg-muted animate-shimmer bg-gradient-to-r from-muted via-muted-foreground/10 to-muted bg-[length:1000px_100%]"
+                style={{ animationDelay: `${i * 20}ms` }}
               />
             ))}
           </div>
@@ -125,7 +128,11 @@ const Index = () => {
           <>
             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7">
               {allImages.map((image, index) => (
-                <ImageCard key={`${image.url}-${index}`} image={image} />
+                <ImageCard 
+                  key={`${image.url}-${index}`} 
+                  image={image} 
+                  priority={index < 14}
+                />
               ))}
             </div>
             {/* Load more trigger */}

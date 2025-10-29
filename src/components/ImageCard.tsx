@@ -4,9 +4,10 @@ import { ImageDocument } from "@/lib/meilisearch";
 interface ImageCardProps {
   image: ImageDocument;
   onClick?: () => void;
+  priority?: boolean;
 }
 
-export const ImageCard = ({ image, onClick }: ImageCardProps) => {
+export const ImageCard = ({ image, onClick, priority = false }: ImageCardProps) => {
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
 
@@ -34,7 +35,9 @@ export const ImageCard = ({ image, onClick }: ImageCardProps) => {
             setIsLoading(false);
             setHasError(true);
           }}
-          loading="lazy"
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : "auto"}
+          decoding="async"
         />
       )}
     </div>
