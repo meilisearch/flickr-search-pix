@@ -12,6 +12,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+import { ChevronDown } from "lucide-react";
 
 const IMAGES_PER_PAGE = 50;
 
@@ -66,6 +72,7 @@ const getRandomQuery = () => DEFAULT_QUERIES[Math.floor(Math.random() * DEFAULT_
 const Index = () => {
   const [searchQuery, setSearchQuery] = useState(getRandomQuery());
   const [isInfoOpen, setIsInfoOpen] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const loadMoreRef = useRef<HTMLDivElement>(null);
 
   const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
@@ -182,7 +189,7 @@ const Index = () => {
       {/* Info Modal */}
       <Dialog open={isInfoOpen} onOpenChange={setIsInfoOpen}>
         <DialogContent 
-          className="max-w-2xl bg-[rgb(var(--glass-bg))] backdrop-blur-[6px] border-0 shadow-[0_8px_32px_0_rgba(0,0,0,0.1)]"
+          className="max-w-4xl w-[90vw] max-h-[90vh] bg-[rgb(var(--glass-bg))] backdrop-blur-[6px] border-0 shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] overflow-y-auto"
           onOpenAutoFocus={(e) => e.preventDefault()}
         >
           <DialogHeader>
@@ -223,6 +230,89 @@ const Index = () => {
                   </a>
                 </li>
               </ul>
+            </div>
+            <div>
+              <h3 className="font-semibold mb-2 text-black">Meilisearch Setup</h3>
+              <p className="text-black/80 mb-3">
+                This application uses Meilisearch with Amazon Bedrock's Titan image embedding model to enable semantic image search.
+              </p>
+              <div className="space-y-3 text-xs">
+                <div>
+                  <h4 className="font-semibold text-black mb-1">Document Structure</h4>
+                  <pre className="bg-black/10 p-2 rounded text-black/80 overflow-x-auto">
+{`{
+  "url": "https://multimedia-commons.s3-us-west-2.amazonaws.com/...",
+  "base64": "[image base64]",
+  "width": 500,
+  "height": 333,
+  "format": "jpeg",
+  "size": 72205
+}`}
+                  </pre>
+                </div>
+                <div>
+                  <h4 className="font-semibold text-black mb-1">Search Configuration</h4>
+                  <div className="bg-black/10 rounded p-2">
+                    <pre className="text-black/80 overflow-x-auto">
+{`{
+  "displayedAttributes": ["url"],
+  "searchableAttributes": [],
+  "embedders": {
+    "bedrock": {
+      "source": "rest",
+      "apiKey": "ABSKQXXXXXX...",
+      "dimensions": 1024,
+      "url": "https://bedrock-runtime.eu-west-3.amazonaws.com/model/amazon.titan-embed-image-v1/invoke"${isSettingsOpen ? `,
+      "indexingFragments": {
+        "image": {
+          "value": {
+            "inputImage": "{{doc.base64}}",
+            "embeddingConfig": {
+              "outputEmbeddingLength": 1024
+            }
+          }
+        }
+      },
+      "searchFragments": {
+        "text": {
+          "value": {
+            "inputText": "{{q}}",
+            "embeddingConfig": {
+              "outputEmbeddingLength": 1024
+            }
+          }
+        }
+      },
+      "request": "{{fragment}}",
+      "response": {
+        "embedding": "{{embedding}}"
+      },
+      "headers": {}` : ''}
+    }
+  },
+  "vectorStore": "experimental"
+}`}
+                    </pre>
+                    <Collapsible open={isSettingsOpen} onOpenChange={setIsSettingsOpen}>
+                      <CollapsibleTrigger className="flex items-center gap-2 text-black/60 hover:text-black transition-colors mt-2 text-xs">
+                        <span>{isSettingsOpen ? 'Show Less' : 'Show Complete Settings'}</span>
+                        <ChevronDown className={`h-3 w-3 transition-transform ${isSettingsOpen ? 'rotate-180' : ''}`} />
+                      </CollapsibleTrigger>
+                    </Collapsible>
+                  </div>
+                </div>
+                <div>
+                  <h4 className="font-semibold text-black mb-1">Example Query</h4>
+                  <pre className="bg-black/10 p-2 rounded text-black/80 overflow-x-auto">
+{`{
+  "q": "Mountain rivers",
+  "hybrid": {
+    "embedder": "bedrock"
+  }
+}`}
+                  </pre>
+                </div>
+              </div>
             </div>
           </div>
         </DialogContent>
