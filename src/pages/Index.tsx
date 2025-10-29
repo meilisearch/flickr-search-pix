@@ -4,7 +4,7 @@ import { imagesIndex, ImageDocument } from "@/lib/meilisearch";
 import { SearchBar } from "@/components/SearchBar";
 import { ImageCard } from "@/components/ImageCard";
 
-const IMAGES_PER_PAGE = 30;
+const IMAGES_PER_PAGE = 50;
 
 const DEFAULT_QUERIES = [
   "Sunset landscape",
@@ -83,7 +83,7 @@ const Index = () => {
 
   // Scroll to top on new search
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }, [searchQuery]);
 
   // Infinite scroll observer - load next page earlier for seamless experience
@@ -128,11 +128,7 @@ const Index = () => {
           <>
             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7">
               {allImages.map((image, index) => (
-                <ImageCard 
-                  key={`${image.url}-${index}`} 
-                  image={image} 
-                  priority={index < 14}
-                />
+                <ImageCard key={`${image.url}-${index}`} image={image} priority={index < 14} />
               ))}
             </div>
             {/* Load more trigger */}
