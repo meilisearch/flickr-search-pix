@@ -45,6 +45,9 @@ All colors MUST be HSL.
     --shadow-medium: 0 4px 16px hsl(215 25% 15% / 0.12);
     
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    
+    --glass-bg: 255 255 255 / 0.7;
+    --glass-border: 255 255 255 / 0.18;
 
     --sidebar-background: 0 0% 98%;
 
@@ -97,6 +100,10 @@ All colors MUST be HSL.
     
     --shadow-soft: 0 2px 8px hsl(0 0% 0% / 0.3);
     --shadow-medium: 0 4px 16px hsl(0 0% 0% / 0.5);
+    
+    --glass-bg: 0 0 0 / 0.5;
+    --glass-border: 255 255 255 / 0.18;
+    
     --sidebar-background: 240 5.9% 10%;
     --sidebar-foreground: 240 4.8% 95.9%;
     --sidebar-primary: 224.3 76.3% 48%;
