@@ -8,6 +8,12 @@ interface SearchBarProps {
 }
 
 export const SearchBar = ({ value, onChange }: SearchBarProps) => {
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Escape" && value) {
+      onChange("");
+    }
+  };
+
   return (
     <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-2xl">
       <div className="relative bg-[rgb(var(--glass-bg))] backdrop-blur-2xl border border-[rgb(var(--glass-border))] rounded-full shadow-2xl">
@@ -17,6 +23,7 @@ export const SearchBar = ({ value, onChange }: SearchBarProps) => {
           placeholder="Search"
           value={value}
           onChange={(e) => onChange(e.target.value)}
+          onKeyDown={handleKeyDown}
           className="pl-14 pr-14 h-14 text-base bg-transparent border-0 focus-visible:ring-0 rounded-full placeholder:text-foreground/50"
         />
         {value && (
