@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { X } from "lucide-react";
 import MeiliLogo from "@/assets/meili_logo.svg";
 import { useRef } from "react";
+import { useKeyboardHeight } from "@/hooks/use-keyboard-height";
 
 interface SearchBarProps {
   value: string;
@@ -10,6 +11,7 @@ interface SearchBarProps {
 }
 
 export const SearchBar = ({ value, onChange }: SearchBarProps) => {
+  const keyboardHeight = useKeyboardHeight();
   const inputRef = useRef<HTMLInputElement>(null);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -24,7 +26,10 @@ export const SearchBar = ({ value, onChange }: SearchBarProps) => {
   };
 
   return (
-    <div className="fixed bottom-0 left-1/2 -translate-x-1/2 z-50 w-[60%] max-w-xl" style={{ marginBottom: "calc(1.5rem + env(keyboard-inset-height))" }}>
+    <div 
+      className="fixed bottom-0 left-1/2 -translate-x-1/2 z-50 w-[60%] max-w-xl transition-all duration-200" 
+      style={{ marginBottom: `${keyboardHeight > 0 ? keyboardHeight + 24 : 24}px` }}
+    >
       <div className="relative bg-[rgb(var(--glass-bg))] backdrop-blur-[6px] rounded-full shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] border-0 outline-none ring-0">
         <a
           href="https://meilisearch.com"

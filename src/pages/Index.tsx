@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { imagesIndex, ImageDocument, similarSearch } from "@/lib/meilisearch";
 import { SearchBar } from "@/components/SearchBar";
+import { useKeyboardHeight } from "@/hooks/use-keyboard-height";
 import { ImageCard } from "@/components/ImageCard";
 import { Button } from "@/components/ui/button";
 import { HelpCircle, Copy, Check } from "lucide-react";
@@ -70,6 +71,7 @@ const DEFAULT_QUERIES = [
 const getRandomQuery = () => DEFAULT_QUERIES[Math.floor(Math.random() * DEFAULT_QUERIES.length)];
 
 const Index = () => {
+  const keyboardHeight = useKeyboardHeight();
   const [searchQuery, setSearchQuery] = useState(getRandomQuery());
   const [isInfoOpen, setIsInfoOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
@@ -217,7 +219,7 @@ const Index = () => {
           size="icon"
           onClick={() => setIsInfoOpen(true)}
           className="fixed bottom-0 right-6 z-50 h-14 w-14 rounded-full bg-[rgb(var(--glass-bg))] backdrop-blur-[6px] shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] border-0 hover:bg-[rgb(var(--glass-bg))]/80 transition-all duration-300"
-          style={{ marginBottom: "calc(1.5rem + env(keyboard-inset-height))" }}
+          style={{ marginBottom: `${keyboardHeight > 0 ? keyboardHeight + 24 : 24}px` }}
           title="Image source information"
         >
           <HelpCircle className="h-7 w-7" />
