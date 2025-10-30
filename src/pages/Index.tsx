@@ -226,7 +226,7 @@ const Index = () => {
           variant="ghost"
           size="icon"
           onClick={() => setIsInfoOpen(true)}
-          className="fixed bottom-0 right-6 z-50 h-14 w-14 rounded-full bg-[rgb(var(--glass-bg))] backdrop-blur-[6px] shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] border-0 hover:bg-[rgb(var(--glass-bg))]/80 transition-all duration-300"
+          className="hidden md:flex fixed bottom-0 right-6 z-50 h-14 w-14 rounded-full bg-[rgb(var(--glass-bg))] backdrop-blur-[6px] shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] border-0 hover:bg-[rgb(var(--glass-bg))]/80 transition-all duration-300"
           style={{ marginBottom: `${keyboardHeight > 0 ? keyboardHeight + 24 : 24}px` }}
           title="Image source information"
         >
