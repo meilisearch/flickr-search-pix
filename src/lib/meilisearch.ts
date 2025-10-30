@@ -83,6 +83,7 @@ export const similarSearch = async (
         id: documentId,
         limit,
         offset,
+        embedder: 'bedrock',
       }),
     }
   );
