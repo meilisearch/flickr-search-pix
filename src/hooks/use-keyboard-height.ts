@@ -4,16 +4,25 @@ export const useKeyboardHeight = () => {
   const [keyboardHeight, setKeyboardHeight] = useState(0);
 
   useEffect(() => {
-    if ('virtualKeyboard' in navigator) {
-      const vk = (navigator as any).virtualKeyboard;
-      
+    // Use visualViewport API which works on iOS Safari and Chrome
+    if (window.visualViewport) {
       const updateHeight = () => {
-        const rect = vk.boundingRect;
-        setKeyboardHeight(rect.height);
+        // Calculate keyboard height by comparing window and viewport heights
+        const keyboardHeight = window.innerHeight - window.visualViewport!.height;
+        setKeyboardHeight(Math.max(0, keyboardHeight));
       };
 
-      vk.addEventListener('geometrychange', updateHeight);
-      return () => vk.removeEventListener('geometrychange', updateHeight);
+      // Update on viewport resize (keyboard show/hide)
+      window.visualViewport.addEventListener('resize', updateHeight);
+      window.visualViewport.addEventListener('scroll', updateHeight);
+      
+      // Initial check
+      updateHeight();
+
+      return () => {
+        window.visualViewport?.removeEventListener('resize', updateHeight);
+        window.visualViewport?.removeEventListener('scroll', updateHeight);
+      };
     }
   }, []);
 
