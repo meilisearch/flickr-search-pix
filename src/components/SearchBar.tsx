@@ -24,7 +24,7 @@ export const SearchBar = ({ value, onChange }: SearchBarProps) => {
   };
 
   return (
-    <div className="fixed bottom-0 left-1/2 -translate-x-1/2 z-50 w-[60%] max-w-2xl" style={{ marginBottom: "calc(1.5rem + env(keyboard-inset-height))" }}>
+    <div className="fixed bottom-0 left-1/2 -translate-x-1/2 z-50 w-[60%] max-w-xl" style={{ marginBottom: "calc(1.5rem + env(keyboard-inset-height))" }}>
       <div className="relative bg-[rgb(var(--glass-bg))] backdrop-blur-[6px] rounded-full shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] border-0 outline-none ring-0">
         <a
           href="https://meilisearch.com"
