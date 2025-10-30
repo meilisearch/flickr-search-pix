@@ -4,7 +4,7 @@ import { imagesIndex, ImageDocument, similarSearch } from "@/lib/meilisearch";
 import { SearchBar } from "@/components/SearchBar";
 import { ImageCard } from "@/components/ImageCard";
 import { Button } from "@/components/ui/button";
-import { HelpCircle, Copy, Check, ArrowLeft } from "lucide-react";
+import { HelpCircle, Copy, Check } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -153,10 +153,6 @@ const Index = () => {
     setSimilarityMode({ image, id });
   };
 
-  const handleBackToSearch = () => {
-    setSimilarityMode(null);
-  };
-
   const allImages = data?.pages.flatMap((page) => page.hits) ?? [];
   
   // If in similarity mode, prepend the selected image
@@ -166,21 +162,6 @@ const Index = () => {
   return (
     <>
       <div className="min-h-screen bg-background pb-32">
-        {/* Back button for similarity mode */}
-        {similarityMode && (
-          <div className="fixed top-6 left-6 z-50">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={handleBackToSearch}
-              className="h-12 w-12 rounded-full bg-[rgb(var(--glass-bg))] backdrop-blur-[6px] shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] border-0 hover:bg-[rgb(var(--glass-bg))]/80 transition-all duration-300"
-              title="Back to search results"
-            >
-              <ArrowLeft className="h-6 w-6" />
-            </Button>
-          </div>
-        )}
-
         {/* Image Grid - No gaps, squared images */}
         <main className="py-0">
           {isLoading ? (
@@ -241,8 +222,8 @@ const Index = () => {
           <HelpCircle className="h-7 w-7" />
         </Button>
 
-        {/* Bottom Search Bar - hide in similarity mode */}
-        {!similarityMode && <SearchBar value={searchQuery} onChange={setSearchQuery} />}
+        {/* Bottom Search Bar */}
+        <SearchBar value={searchQuery} onChange={setSearchQuery} />
       </div>
 
       {/* Info Modal */}
