@@ -1,10 +1,10 @@
 import { useState, useRef, useEffect } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { imagesIndex, ImageDocument } from "@/lib/meilisearch";
+import { imagesIndex, ImageDocument, similarSearch } from "@/lib/meilisearch";
 import { SearchBar } from "@/components/SearchBar";
 import { ImageCard } from "@/components/ImageCard";
 import { Button } from "@/components/ui/button";
-import { HelpCircle, Copy, Check } from "lucide-react";
+import { HelpCircle, Copy, Check, ArrowLeft } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -74,24 +74,34 @@ const Index = () => {
   const [isInfoOpen, setIsInfoOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [copiedStates, setCopiedStates] = useState<{ [key: string]: boolean }>({});
+  const [similarityMode, setSimilarityMode] = useState<{ image: ImageDocument; id: string } | null>(null);
   const loadMoreRef = useRef<HTMLDivElement>(null);
 
   const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
-    queryKey: ["images", searchQuery],
+    queryKey: similarityMode ? ["similar", similarityMode.id] : ["images", searchQuery],
     queryFn: async ({ pageParam = 0 }) => {
-      const results = await imagesIndex.search(searchQuery, {
-        limit: IMAGES_PER_PAGE,
-        offset: pageParam,
-        hybrid: {
-          embedder: "bedrock",
-        },
-        showRankingScoreDetails: true,
-      });
-      return {
-        hits: results.hits as ImageDocument[],
-        nextOffset: pageParam + IMAGES_PER_PAGE,
-        hasMore: results.hits.length === IMAGES_PER_PAGE,
-      };
+      if (similarityMode) {
+        const results = await similarSearch(similarityMode.id, IMAGES_PER_PAGE, pageParam);
+        return {
+          hits: results.hits as ImageDocument[],
+          nextOffset: pageParam + IMAGES_PER_PAGE,
+          hasMore: results.hits.length === IMAGES_PER_PAGE,
+        };
+      } else {
+        const results = await imagesIndex.search(searchQuery, {
+          limit: IMAGES_PER_PAGE,
+          offset: pageParam,
+          hybrid: {
+            embedder: "bedrock",
+          },
+          showRankingScoreDetails: true,
+        });
+        return {
+          hits: results.hits as ImageDocument[],
+          nextOffset: pageParam + IMAGES_PER_PAGE,
+          hasMore: results.hits.length === IMAGES_PER_PAGE,
+        };
+      }
     },
     getNextPageParam: (lastPage) => (lastPage.hasMore ? lastPage.nextOffset : undefined),
     initialPageParam: 0,
@@ -99,10 +109,10 @@ const Index = () => {
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
-  // Scroll to top on new search
+  // Scroll to top on new search or similarity mode change
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
-  }, [searchQuery]);
+  }, [searchQuery, similarityMode]);
 
   // Infinite scroll observer - load next page earlier for seamless experience
   useEffect(() => {
@@ -137,10 +147,40 @@ const Index = () => {
     }
   };
 
+  const handleImageClick = (image: ImageDocument) => {
+    // Generate a simple ID from the URL
+    const id = image.url.split('/').pop()?.split('.')[0] || image.url;
+    setSimilarityMode({ image, id });
+  };
+
+  const handleBackToSearch = () => {
+    setSimilarityMode(null);
+  };
+
   const allImages = data?.pages.flatMap((page) => page.hits) ?? [];
+  
+  // If in similarity mode, prepend the selected image
+  const displayImages = similarityMode 
+    ? [similarityMode.image, ...allImages.filter(img => img.url !== similarityMode.image.url)]
+    : allImages;
   return (
     <>
       <div className="min-h-screen bg-background pb-32">
+        {/* Back button for similarity mode */}
+        {similarityMode && (
+          <div className="fixed top-6 left-6 z-50">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={handleBackToSearch}
+              className="h-12 w-12 rounded-full bg-[rgb(var(--glass-bg))] backdrop-blur-[6px] shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] border-0 hover:bg-[rgb(var(--glass-bg))]/80 transition-all duration-300"
+              title="Back to search results"
+            >
+              <ArrowLeft className="h-6 w-6" />
+            </Button>
+          </div>
+        )}
+
         {/* Image Grid - No gaps, squared images */}
         <main className="py-0">
           {isLoading ? (
@@ -155,11 +195,16 @@ const Index = () => {
                 />
               ))}
             </div>
-          ) : allImages.length > 0 ? (
+          ) : displayImages.length > 0 ? (
             <>
               <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7">
-                {allImages.map((image, index) => (
-                  <ImageCard key={`${image.url}-${index}`} image={image} priority={index < 14} />
+                {displayImages.map((image, index) => (
+                  <ImageCard 
+                    key={`${image.url}-${index}`} 
+                    image={image} 
+                    priority={index < 14}
+                    onClick={() => handleImageClick(image)}
+                  />
                 ))}
               </div>
               {/* Load more trigger */}
@@ -196,8 +241,8 @@ const Index = () => {
           <HelpCircle className="h-7 w-7" />
         </Button>
 
-        {/* Bottom Search Bar */}
-        <SearchBar value={searchQuery} onChange={setSearchQuery} />
+        {/* Bottom Search Bar - hide in similarity mode */}
+        {!similarityMode && <SearchBar value={searchQuery} onChange={setSearchQuery} />}
       </div>
 
       {/* Info Modal */}

@@ -56,3 +56,40 @@ export const buildFilterString = (filters: SearchFilters): string => {
 
   return filterParts.join(' AND ');
 };
+
+export interface SimilarSearchResult {
+  hits: ImageDocument[];
+  id: string;
+  processingTimeMs: number;
+  limit: number;
+  offset: number;
+  estimatedTotalHits: number;
+}
+
+export const similarSearch = async (
+  documentId: string,
+  limit: number = 50,
+  offset: number = 0
+): Promise<SimilarSearchResult> => {
+  const response = await fetch(
+    `https://ms-66464012cf08-103.fra.meilisearch.io/indexes/images/similar`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer 728b5f114a7604e32c0e4b0f2d728f15df9e479f8a76115aaaa26ce737d9b518`,
+      },
+      body: JSON.stringify({
+        id: documentId,
+        limit,
+        offset,
+      }),
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error(`Similarity search failed: ${response.statusText}`);
+  }
+
+  return response.json();
+};

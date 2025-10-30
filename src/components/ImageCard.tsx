@@ -13,7 +13,7 @@ export const ImageCard = ({ image, onClick, priority = false }: ImageCardProps) 
 
   return (
     <div 
-      className="group relative overflow-hidden aspect-square bg-muted"
+      className="group relative overflow-hidden aspect-square bg-muted cursor-pointer hover:opacity-90 transition-opacity"
       onClick={onClick}
     >
       {isLoading && !hasError && (
