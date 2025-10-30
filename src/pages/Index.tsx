@@ -156,6 +156,14 @@ const Index = () => {
     setSearchQuery('');
   };
 
+  const handleSearchChange = (value: string) => {
+    setSearchQuery(value);
+    // Exit similarity mode when user starts typing
+    if (value && similarityMode) {
+      setSimilarityMode(null);
+    }
+  };
+
   const allImages = data?.pages.flatMap((page) => page.hits) ?? [];
   
   // If in similarity mode, prepend the selected image
@@ -226,7 +234,7 @@ const Index = () => {
         </Button>
 
         {/* Bottom Search Bar */}
-        <SearchBar value={searchQuery} onChange={setSearchQuery} />
+        <SearchBar value={searchQuery} onChange={handleSearchChange} />
       </div>
 
       {/* Info Modal */}
