@@ -151,6 +151,7 @@ const Index = () => {
     // Generate a simple ID from the URL
     const id = image.url.split('/').pop()?.split('.')[0] || image.url;
     setSimilarityMode({ image, id });
+    setSearchQuery('');
   };
 
   const allImages = data?.pages.flatMap((page) => page.hits) ?? [];
